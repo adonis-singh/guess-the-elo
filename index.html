@@ -35,9 +35,12 @@ document.documentElement.dataset.theme = localStorage.getItem("theme") || (match
   <p>Models read a chess game and guess both players' ratings. Lower error is better.</p>
 
   <table>
-    <thead><tr><th>#</th><th>Model</th><th></th><th>Average error</th><th>Result hidden</th><th>Clocks hidden</th></tr></thead>
+    <thead><tr><th>#</th><th>Model</th><th></th><th>Average error</th><th>Result hidden</th><th>Clocks hidden</th><th>Calibration</th></tr></thead>
     <tbody id="leaderboard"></tbody>
   </table>
+
+  <h2>Calibration by release date</h2>
+  <div class="plots" id="calibration"></div>
 
   <h2>Guess against real rating</h2>
   <div class="plots">
@@ -46,13 +49,14 @@ document.documentElement.dataset.theme = localStorage.getItem("theme") || (match
   </div>
 
   <h2>Methodology</h2>
-  <p>Each model gets one game per request, with the site, time control, moves, clocks and result, but no names or ratings. Average error is how many points its guesses are from the real ratings. Result hidden and clocks hidden are the same games with that information removed. The 200 games are from November and December 2026: 75 from Lichess, 65 from Chess.com and 60 FIDE tournament games. All models ran at medium reasoning. The Stockfish baseline is a small statistical model trained on Stockfish's evaluations of 4,378 other games.</p>
+  <p>Each model gets one game per request, with the site, time control, moves, clocks and result, but no names or ratings. Average error is how many points its guesses are from the real ratings. Result hidden and clocks hidden are the same games with that information removed. Each guess comes with a range the model is 80% sure of, and calibration is how often the real rating is inside it, so 80% is perfect. The 200 games are from November and December 2026: 75 from Lichess, 65 from Chess.com and 60 FIDE tournament games. All models ran at medium reasoning. Release dates are from OpenRouter. The Stockfish baseline is a small statistical model trained on Stockfish's evaluations of 4,378 other games.</p>
 
   <footer><a href="https://x.com/adonis_singh">Twitter</a><a href="https://github.com/adonis-singh">GitHub</a></footer>
 </main>
 
 <div id="tip" role="status"></div>
 <script src="data.js"></script>
+<script src="calibration.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
