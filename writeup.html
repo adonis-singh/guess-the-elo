@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess the Elo writeup</title>
+<meta name="description" content="Results from 23 AI models guessing chess players' ratings from one game.">
+<link rel="canonical" href="https://adonis-singh.github.io/guess-the-elo/writeup.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adonis-singh.github.io/guess-the-elo/writeup.html">
+<meta property="og:title" content="Guess the Elo writeup">
+<meta property="og:description" content="Results from 23 AI models guessing chess players' ratings from one game.">
+<meta property="og:image" content="https://adonis-singh.github.io/guess-the-elo/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
+</head>
+<body>
+<main class="writeup">
+  <header>
+    <h1>Guess the Elo</h1>
+    <nav><a href="./">Leaderboard</a><a href="writeup.html" aria-current="page">Writeup</a><button id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z"/></svg></button></nav>
+  </header>
+
+  <h2>Method</h2>
+  <p>Each model gets one game per request, with the site, time control, moves, clocks and result, but no names or ratings. For each player it gives a guess and a range it is 80% sure of. All 23 models ran at medium reasoning with no tools.</p>
+  <p>The 200 games are from November and December 2026: 75 from Lichess, 65 from Chess.com and 60 FIDE tournament games. They were picked to cover each site's whole rating range, and 40 of them are mismatches of at least 400 points. The Stockfish baseline is a small statistical model trained on Stockfish's evaluations of 4,378 other games.</p>
+
+  <h2>Average error</h2>
+  <p>Average error is how many points the guesses are from the real ratings. Fable 5.2 is first with 351, but GPT-6.3 Astra, GPT-6 Astra, GPT-6.1 Sol and GPT-6.2 Astra are within the 95% margin of error, so the top five are effectively tied. The Stockfish baseline beats every model with 305. Giving each site's middle rating every time scores 596, about the same as Sonnet 4.6 at 583.</p>
+  <p>The models guess too close to the middle. On average they put players under 800 about 600 points too high and players over 2800 about 1,100 too low. No model guessed above 2800 for anyone.</p>
+  <div class="plots">
+    <div><select id="model-a" aria-label="First model"></select><div id="plot-a"></div></div>
+    <div><select id="model-b" aria-label="Second model"></select><div id="plot-b"></div></div>
+  </div>
+
+  <h2>Error by site</h2>
+  <p>FIDE has the lowest error because its ratings are closer together, 1444 to 2782 in this set against 116 to 3216 on Chess.com. Compared with giving the middle rating every time, the models improve the least on FIDE.</p>
+  <table>
+    <thead><tr><th>Site</th><th>All models</th><th>Fable 5.2</th><th>Stockfish baseline</th><th>Middle rating</th></tr></thead>
+    <tbody>
+      <tr><td>FIDE</td><td>293</td><td>246</td><td>220</td><td>317</td></tr>
+      <tr><td>Lichess</td><td>474</td><td>347</td><td>296</td><td>653</td></tr>
+      <tr><td>Chess.com</td><td>597</td><td>454</td><td>393</td><td>788</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Calibration</h2>
+  <p>Calibration is how often the real rating is inside the model's 80% range. A model that judges its own certainty correctly gets 80%. Every model is below that, so they are all overconfident, but newer models are generally closer. Opus 4.6 from February is at 26% and Fable 5.2 from November is at 60%. Release dates are the day each model was listed on OpenRouter.</p>
+  <div id="calibration"></div>
+  <p>Wider ranges raise this number, and a range of 0 to 5000 would get 100%. The typical range goes from 400 points wide for Opus 4.6 to 800 for GPT-6 Luna. Quantile loss scores the guess and the range together, and lower is better. Fable 5.2 is first with 117 and GPT-6.3 Astra is second with 123. With the same guesses and a range of 0 to 5000, Fable 5.2 would get 225.</p>
+
+  <h2>Hidden result and clocks</h2>
+  <p>Every model also got the same games without the result, and again without the clock times. Hiding the result barely matters. The average error over all models goes from 460 to 465.</p>
+  <p>Hiding the clocks leaves the average at 459, but it hurts the strong models and helps the weak ones. Ranked by the run without results, the best 8 models get 17 points worse without clocks and the other 15 get 9 points better.</p>
+
+  <h2>Winner bias</h2>
+  <p>In the 84 decisive games between players within 100 points of each other, the winner's real rating is 17 points higher on average. The models put the winner 172 points higher. With the result hidden it is still 138, so most of the bias comes from the moves and clocks. The Stockfish baseline puts the winner 39 points higher.</p>
+
+  <h2>Reasoning effort</h2>
+  <p>Three models also ran at higher reasoning on some of the games. Only GPT-6.3 Astra's improvement is outside the margin of error, and it used about 45 times the output tokens.</p>
+  <table>
+    <thead><tr><th>Model</th><th>Games</th><th>Medium</th><th>Higher</th></tr></thead>
+    <tbody>
+      <tr><td>GPT-6.3 Astra, xhigh</td><td>100</td><td>358</td><td>331</td></tr>
+      <tr><td>Claude Fable 5.2, max</td><td>72</td><td>352</td><td>333</td></tr>
+      <tr><td>Claude Opus 5.6, max</td><td>75</td><td>396</td><td>369</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Claude Code</h2>
+  <p>Four Claude models got the same prompts through Claude Code with its tools off. All four did worse than through the API, but only Fable 5.2's difference is outside the margin of error.</p>
+  <table>
+    <thead><tr><th>Model</th><th>API</th><th>Claude Code</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Fable 5.2</td><td>351</td><td>393</td></tr>
+      <tr><td>Claude Opus 5.6</td><td>380</td><td>386</td></tr>
+      <tr><td>Claude Sonnet 5.6</td><td>430</td><td>436</td></tr>
+      <tr><td>Claude Haiku 5.5</td><td>579</td><td>604</td></tr>
+    </tbody>
+  </table>
+
+  <footer><a href="https://x.com/adonis_singh">Twitter</a><a href="https://github.com/adonis-singh">GitHub</a></footer>
+</main>
+
+<div id="tip" role="status"></div>
+<script src="data.js"></script>
+<script src="theme.js"></script>
+<script src="calibration.js"></script>
+<script src="writeup.js"></script>
+</body>
+</html>

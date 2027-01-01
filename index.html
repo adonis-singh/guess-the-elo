@@ -30,33 +30,22 @@ document.documentElement.dataset.theme = localStorage.getItem("theme") || (match
 </svg>
 
 <main>
-  <button id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z"/></svg></button>
-  <h1>Guess the Elo</h1>
-  <p>Models read a chess game and guess both players' ratings. Lower error is better.</p>
+  <header>
+    <h1>Guess the Elo</h1>
+    <nav><a href="./" aria-current="page">Leaderboard</a><a href="writeup.html">Writeup</a><button id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z"/></svg></button></nav>
+  </header>
+  <p>Models read a chess game and guess both players' ratings. Lower error is better. For calibration, 80% is perfect.</p>
 
-  <table>
+  <table class="board">
     <thead><tr><th>#</th><th>Model</th><th></th><th>Average error</th><th>Result hidden</th><th>Clocks hidden</th><th>Calibration</th></tr></thead>
     <tbody id="leaderboard"></tbody>
   </table>
 
-  <h2>Calibration by release date</h2>
-  <div class="plots" id="calibration"></div>
-
-  <h2>Guess against real rating</h2>
-  <div class="plots">
-    <div><select id="model-a" aria-label="First model"></select><div id="plot-a"></div></div>
-    <div><select id="model-b" aria-label="Second model"></select><div id="plot-b"></div></div>
-  </div>
-
-  <h2>Methodology</h2>
-  <p>Each model gets one game per request, with the site, time control, moves, clocks and result, but no names or ratings. Average error is how many points its guesses are from the real ratings. Result hidden and clocks hidden are the same games with that information removed. Each guess comes with a range the model is 80% sure of, and calibration is how often the real rating is inside it, so 80% is perfect. The 200 games are from November and December 2026: 75 from Lichess, 65 from Chess.com and 60 FIDE tournament games. All models ran at medium reasoning. Release dates are from OpenRouter. The Stockfish baseline is a small statistical model trained on Stockfish's evaluations of 4,378 other games.</p>
-
   <footer><a href="https://x.com/adonis_singh">Twitter</a><a href="https://github.com/adonis-singh">GitHub</a></footer>
 </main>
 
-<div id="tip" role="status"></div>
 <script src="data.js"></script>
-<script src="calibration.js"></script>
-<script src="app.js"></script>
+<script src="theme.js"></script>
+<script src="leaderboard.js"></script>
 </body>
 </html>

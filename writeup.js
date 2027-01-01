@@ -1,9 +1,4 @@
-const $ = id => document.getElementById(id);
 const number = n => n.toLocaleString("en-US");
-
-let rank = 0;
-$("leaderboard").innerHTML = MODELS.map(m => `<tr><td>${m.lab === "stockfish" ? "" : ++rank}</td><td><svg aria-hidden="true"><use href="#${m.lab}"/></svg>${m.name}</td>
-  <td><div class="bar" style="--c:var(--${m.lab})"><i style="width:${m.error / 6}%"></i></div></td><td>${m.error}</td><td>${m.noResult}</td><td>${m.noClocks}</td><td>${Math.round(m.inside * 100)}%</td></tr>`).join("");
 
 function drawCalibration() {
   const W = $("calibration").clientWidth;
@@ -27,11 +22,6 @@ for (const [id, lab] of [["a", "openai"], ["b", "anthropic"]]) {
   $("model-" + id).onchange = () => drawPlot(id);
   drawPlot(id);
 }
-$("theme").onclick = () => {
-  const root = document.documentElement.dataset;
-  root.theme = root.theme === "dark" ? "light" : "dark";
-  localStorage.setItem("theme", root.theme);
-};
 addEventListener("resize", () => { drawCalibration(); drawPlot("a"); drawPlot("b"); });
 
 function showTip(e) {
