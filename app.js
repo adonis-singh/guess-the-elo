@@ -1,7 +1,8 @@
 const $ = id => document.getElementById(id);
 const number = n => n.toLocaleString("en-US");
 
-$("leaderboard").innerHTML = MODELS.map((m, i) => `<tr><td>${i + 1}</td><td><svg aria-hidden="true"><use href="#${m.lab}"/></svg>${m.name}</td>
+let rank = 0;
+$("leaderboard").innerHTML = MODELS.map(m => `<tr><td>${m.lab === "stockfish" ? "" : ++rank}</td><td><svg aria-hidden="true"><use href="#${m.lab}"/></svg>${m.name}</td>
   <td><div class="bar" style="--c:var(--${m.lab})"><i style="width:${m.error / 6}%"></i></div></td><td>${m.error}</td><td>${m.noResult}</td><td>${m.noClocks}</td></tr>`).join("");
 
 function drawPlot(id) {

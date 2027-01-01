@@ -1,11 +1,11 @@
 :root {
   --bg: #ffffff; --ink: #161616; --muted: #6c6c6c; --line: #e3e3e3; --track: #efefef;
-  --openai: #2b6d3f; --anthropic: #c46a1b;
+  --openai: #2b6d3f; --anthropic: #c46a1b; --stockfish: #8a8a8a;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
   --bg: #161616; --ink: #f0f0f0; --muted: #9c9c9c; --line: #303030; --track: #262626;
-  --openai: #58c07c; --anthropic: #f2954f;
+  --openai: #58c07c; --anthropic: #f2954f; --stockfish: #8a8a8a;
   color-scheme: dark;
 }
 
